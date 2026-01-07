@@ -1,9 +1,10 @@
+"""Application settings with your specific ports"""
 from pydantic_settings import BaseSettings
 from pydantic import Field, ConfigDict
 from typing import Optional
 
 class Settings(BaseSettings):
-    """Application settings with your specific ports"""
+    """Application settings"""
     
     # API Configuration
     api_host: str = Field(default="0.0.0.0", alias="API_HOST")
@@ -36,8 +37,11 @@ class Settings(BaseSettings):
     @property
     def database_url(self) -> str:
         """Return DATABASE_URL if provided, otherwise build a MySQL URL from components"""
+        # ✅ CRITICAL FIX: Use the PostgreSQL URL from Render exactly as provided
         if self.database_url_env:
             return self.database_url_env
+            
+        # Fallback for local MySQL development (when DATABASE_URL is not set)
         password_part = f":{self.db_password}" if self.db_password else ""
         return (
             f"mysql+pymysql://{self.db_user}{password_part}"
